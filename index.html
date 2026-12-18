@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Focus aquarium</title>
 <meta name="claude:search" content="A calm aquarium to leave open while you work, with an optional pomodoro focus timer and optional generated sounds: water ambience, a bubbler, binaural focus tones and a fishy lofi beat. The tank starts empty and fills over time with clownfish, jellyfish, seahorses, turtles, axolotls, coral and kelp, plus rare legendary visitors like a tiny blue whale, a glowing anglerfish, a narwhal and a leafy seadragon earned by finishing focus sessions. Click any creature or plant to read real species facts, give it a name and see its stats. A cozy virtual fish tank, study timer and idle screensaver.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 :root{--lift:0px}body.nb{--lift:48px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#0d5f86;color:var(--ink);font:16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden}
+html{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}body{margin:0;background:#0d5f86;color:var(--ink);font:16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden}
 #tank{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 body.idle #tank{cursor:none}
 .ui{transition:opacity .7s}
@@ -1196,7 +1196,7 @@ function unlockAudio(){ /* iPhone: let page audio play even with the ringer swit
   if(!SND.el){const e=document.createElement('audio');e.src=silentWav();e.loop=true;e.setAttribute('playsinline','');e.setAttribute('x-webkit-airplay','deny');SND.el=e}
   if(SND.el.paused){const p=SND.el.play();if(p&&p.catch)p.catch(()=>{})}
   const a=SND.ctx;if(a&&a.state!=='running'){const p=a.resume();if(p&&p.catch)p.catch(()=>{})}}
-const resumeOnce=()=>{if(S.snd.on&&sInit()){unlockAudio();applySound();soundUI()}};
+const resumeOnce=()=>{if(!S.snd.on)return;const fresh=!SND.ctx;if(!sInit())return;unlockAudio();if(fresh)applySound()};
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,resumeOnce,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.snd.on&&SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume().catch(()=>{})});
 
