@@ -29,7 +29,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .trk{stroke:var(--line)}
 #ring{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .3s,stroke .3s}
 body.brk #ring{stroke:var(--brk)}
-#tlabel{font-variant-numeric:tabular-nums}
+#tgroup{display:contents}
+#tlabel{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tnum{display:inline-block;min-width:4.6ch;text-align:left}
 .primary{background:var(--accent);color:#fff;font-weight:500}
 .primary:hover{background:#ff5a80}
 #pomoBtn{background:var(--chip);font-weight:500}
@@ -81,7 +83,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 #empty h1{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
 #empty p{font-size:17px;margin:0;opacity:.92}
 #empty.gone{opacity:0}
-@media(max-width:560px){.wide{display:none}#bar{border-radius:24px}.sheet,#info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 124px);max-height:calc(100vh - 150px)}}
+@media(max-width:560px){.wide{display:none}#bar{border-radius:24px;width:calc(100vw - 20px)}#tgroup{display:flex;flex-basis:100%;justify-content:center;align-items:center;gap:2px}.sheet,#info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 124px);max-height:calc(100vh - 150px)}}
 @media(prefers-reduced-motion:reduce){.ui,#toast,#empty{transition:none}}
 </style>
 </head>
@@ -182,9 +184,11 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 </section>
 
 <div id="bar" class="ui">
-  <div id="timer"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15"/><circle id="ring" cx="18" cy="18" r="15"/></svg><span id="tlabel">Next friend in 0:15</span></div>
+  <div id="tgroup">
+  <div id="timer"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15"/><circle id="ring" cx="18" cy="18" r="15"/></svg><span id="tlabel"><span id="ttxt">Next friend in</span> <span id="tnum">0:15</span></span></div>
   <button id="pomoBtn" hidden>Start focus</button>
   <button id="skipBtn" hidden>Skip</button>
+  </div>
   <button id="addBtn" class="primary" aria-expanded="false" aria-controls="picker">Add a friend</button>
   <button id="feedBtn">Feed</button>
   <button id="sndBtn" aria-expanded="false" aria-controls="sound" aria-label="Sounds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path id="sndWave" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path id="sndX" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span class="wide">Sounds</span></button>
@@ -986,16 +990,17 @@ $('iRelease').onclick=()=>{const b=$('iRelease');
 let toastT=0;
 function toast(msg,leg){const t=$('toast');t.textContent=msg;t.classList.toggle('leg',!!leg);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),leg?6000:3800)}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:`${m}:${String(s%60).padStart(2,'0')}`};
+function setT(a,b){const t=$('ttxt'),n=$('tnum');if(t.textContent!==a)t.textContent=a;if(n.textContent!==b)n.textContent=b;n.style.display=b?'':'none'}
 function timerUI(){
   const full=items.length>=S.max,P=S.pomo,ring=$('ring'),focus=S.mode==='focus';
   $('pomoBtn').hidden=!focus;$('skipBtn').hidden=!focus||P.phase==='ready';
   document.body.classList.toggle('brk',focus&&P.phase==='break');
   if(focus){
-    $('tlabel').textContent=P.phase==='ready'?`Focus ${fmt(fMs())}`:`${P.phase==='focus'?'Focus':'Break'} ${fmt(P.left)}`;
+    setT(P.phase==='break'?'Break':'Focus',fmt(P.phase==='ready'?fMs():P.left));
     $('pomoBtn').textContent=P.phase==='ready'?'Start focus':P.run?'Pause':'Resume';
     const tot=P.phase==='break'?bMs():fMs();ring.style.strokeDashoffset=P.phase==='ready'?94.25:94.25*(P.left/tot);
   }else{
-    $('tlabel').textContent=S.paused?'Arrivals paused':full?'The tank is full':`Next friend in ${fmt(left)}`;
+    if(S.paused)setT('Arrivals paused','');else if(full)setT('The tank is full','');else setT('Next friend in',fmt(left));
     ring.style.strokeDashoffset=S.paused||full?94.25:94.25*(left/ivMs());
   }
 }
