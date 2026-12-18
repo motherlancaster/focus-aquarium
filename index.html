@@ -1126,12 +1126,12 @@ function sInit(){
 }
 function applySound(){
   const s=S.snd,a=SND.ctx;if(!a)return;const t=a.currentTime,set=(g,v)=>g.gain.setTargetAtTime(v,t,.35),q=v=>v*v;
-  if(s.on){clearTimeout(SND.susT);if(a.state==='suspended')a.resume()}
+  if(s.on){clearTimeout(SND.susT);if(a.state!=='running')a.resume().catch(()=>{})}
   set(SND.m,s.on?q(s.vol):0);
   set(SND.water,s.water.on?q(s.water.v)*.9:0);set(SND.bub,s.bub.on?q(s.bub.v)*1.2:0);set(SND.lofi,s.lofi.on?q(s.lofi.v):0);
   set(SND.tone,s.tone.hz?q(s.tone.v)*.35:0);set(SND.fx,s.crit?.7:0);set(SND.chime,s.chime?.6:0);
   SND.tl.frequency.setTargetAtTime(s.tone.base,t,.1);SND.tr.frequency.setTargetAtTime(s.tone.base+(s.tone.hz||0),t,.1);
-  if(!s.on){clearTimeout(SND.susT);SND.susT=setTimeout(()=>{if(!S.snd.on&&a.state==='running')a.suspend()},1500)}
+  if(!s.on){clearTimeout(SND.susT);SND.susT=setTimeout(()=>{if(!S.snd.on){if(a.state==='running')a.suspend();if(SND.el)SND.el.pause()}},1500)}
   sndIcon();
 }
 const live=()=>SND.ctx&&S.snd.on&&SND.ctx.state==='running';
@@ -1175,7 +1175,7 @@ function soundUI(){
   $('toneRows').hidden=!s.tone.hz;$('sCrit').checked=s.crit;$('sChime').checked=s.chime;
   $('sHint').hidden=!(s.on&&(!SND.ctx||SND.ctx.state!=='running'));
 }
-function sndChange(){if(S.snd.on&&!sInit()){S.snd.on=false}applySound();soundUI();save()}
+function sndChange(){if(S.snd.on&&!sInit()){S.snd.on=false}if(S.snd.on)unlockAudio();applySound();soundUI();save()}
 function mergeSnd(d){const o=JSON.parse(JSON.stringify(DEF_SND));if(d&&typeof d==='object'){for(const k of Object.keys(o)){if(!(k in d))continue;if(typeof o[k]==='object')Object.assign(o[k],d[k]);else o[k]=d[k]}}
   o.vol=clamp(+o.vol||0,0,1);for(const k of['water','bub','lofi','tone'])o[k].v=clamp(+o[k].v||0,0,1);o.tone.base=clamp(+o.tone.base||200,100,400);if(![0,6,10,18,40].includes(o.tone.hz))o.tone.hz=0;return o}
 $('sOn').onchange=e=>{S.snd.on=e.target.checked;sndChange()};
@@ -1187,8 +1187,18 @@ $('tVol').oninput=e=>{S.snd.tone.v=e.target.value/100;sndChange()};
 $('sCrit').onchange=e=>{S.snd.crit=e.target.checked;sndChange()};
 $('sChime').onchange=e=>{S.snd.chime=e.target.checked;sndChange()};
 $('sndBtn').onclick=()=>{toggleSheet('sound','sndBtn');soundUI()};
-const resumeOnce=()=>{if(S.snd.on&&sInit()){applySound();soundUI()}};
-addEventListener('pointerdown',resumeOnce);addEventListener('keydown',resumeOnce);
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlockAudio(){ /* iPhone: let page audio play even with the ringer switch on silent */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  if(!SND.el){const e=document.createElement('audio');e.src=silentWav();e.loop=true;e.setAttribute('playsinline','');e.setAttribute('x-webkit-airplay','deny');SND.el=e}
+  if(SND.el.paused){const p=SND.el.play();if(p&&p.catch)p.catch(()=>{})}
+  const a=SND.ctx;if(a&&a.state!=='running'){const p=a.resume();if(p&&p.catch)p.catch(()=>{})}}
+const resumeOnce=()=>{if(S.snd.on&&sInit()){unlockAudio();applySound();soundUI()}};
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,resumeOnce,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.snd.on&&SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume().catch(()=>{})});
 
 S.snd=mergeSnd(null);
 
