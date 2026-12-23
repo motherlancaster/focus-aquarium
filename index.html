@@ -83,7 +83,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 #empty{position:fixed;left:50%;top:40%;translate:-50% -50%;text-align:center;color:#fff;text-shadow:0 2px 16px rgba(0,40,70,.5);pointer-events:none;width:min(520px,calc(100vw - 32px));transition:opacity 1s}
 #empty h1{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
 #empty p{font-size:17px;margin:0;opacity:.92}
-#empty.gone{opacity:0}
+#empty.gone{opacity:0}#empty .dn{margin-top:22px;font-size:15px;line-height:1.5}#empty .dlink{pointer-events:auto;display:inline-block;margin-top:10px;padding:7px 16px;border-radius:999px;background:rgba(255,111,145,.9);color:#fff;text-decoration:none;font-weight:500;text-shadow:none}#empty.gone .dlink{pointer-events:none;visibility:hidden}.pill{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:500}
 @media(max-width:560px){.wide{display:none}#bar{border-radius:24px;width:calc(100vw - 20px)}#tgroup{display:flex;flex-basis:100%;justify-content:center;align-items:center;gap:2px}.sheet,#info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 124px + var(--lift));max-height:calc(var(--vh) - 150px - var(--lift) - env(safe-area-inset-bottom) - env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){.ui,#toast,#empty{transition:none}}
 </style>
@@ -91,7 +91,8 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 <body>
 <canvas id="tank" aria-label="Aquarium. Click a creature or plant to learn about it."></canvas>
 
-<div id="empty"><h1>A brand new tank</h1><p id="emptySub">Your first friend arrives soon.</p></div>
+<div id="empty"><h1>A brand new tank</h1><p id="emptySub">Your first friend arrives soon.</p>
+  <p class="dn" id="donateHi" hidden>Made with love for <span class="org"></span>, which supports queer spaces and women.<br><a class="dlink" target="_blank" rel="noopener">&#x1F497; Toss a coin in the tank</a></p></div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -195,6 +196,9 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
   <h3 class="sh">Other</h3>
   <label class="tog"><input type="checkbox" id="bub"> Bubbler running</label>
   <label class="tog"><input type="checkbox" id="tags"> Show name tags</label>
+  <div id="donateBox" hidden><h3 class="sh">Support <span class="org"></span></h3>
+    <p class="note">If this little tank keeps you company, you can chip in to <span class="org"></span>, which supports queer spaces and women.</p>
+    <a class="dlink pill" target="_blank" rel="noopener">&#x1F497; Toss a coin in the tank</a></div>
   <div class="acts"><button id="fsBtn">Full screen</button><button id="clearBtn">Start over with an empty tank</button></div>
   <p class="note" style="margin-top:12px">The controls fade when you stop moving the mouse. Sounds live under the speaker button. Keys: A adds a surprise friend, F feeds, Space starts or pauses a focus session, Esc closes panels.</p>
 </section>
@@ -214,6 +218,9 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 <script>
 {
 const TAU=Math.PI*2,$=i=>document.getElementById(i);
+/* Donations: paste the payment link here and the donate spots appear. */
+const DONATE_URL='',DONATE_ORG='the Mother Foundation';
+if(/^https:\/\//.test(DONATE_URL)){document.querySelectorAll('.org').forEach(e=>e.textContent=DONATE_ORG);document.querySelectorAll('.dlink').forEach(a=>a.href=DONATE_URL);$('donateHi').hidden=false;$('donateBox').hidden=false}
 if(/(^|\.)netlify\.app$/.test(location.hostname))document.body.classList.add('nb');
 const cv=$('tank'),main=cv.getContext('2d');let c=main;
 let W=0,H=0,DPR=1,U=8,surfY=0,floorTop=0,bgc=null,T=0,last=performance.now();
