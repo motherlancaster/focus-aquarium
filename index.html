@@ -219,7 +219,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 {
 const TAU=Math.PI*2,$=i=>document.getElementById(i);
 /* Donations: paste the payment link here and the donate spots appear. */
-const DONATE_URL='',DONATE_ORG='the Mother Foundation';
+const DONATE_URL='https://buy.stripe.com/00wbJ3eg99TAeQN8gfa7C00',DONATE_ORG='the Mother Foundation';
 if(/^https:\/\//.test(DONATE_URL)){document.querySelectorAll('.org').forEach(e=>e.textContent=DONATE_ORG);document.querySelectorAll('.dlink').forEach(a=>a.href=DONATE_URL);$('donateHi').hidden=false;$('donateBox').hidden=false}
 if(/(^|\.)netlify\.app$/.test(location.hostname))document.body.classList.add('nb');
 const cv=$('tank'),main=cv.getContext('2d');let c=main;
